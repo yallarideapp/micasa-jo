@@ -440,17 +440,35 @@ h2{font-size:clamp(33px,4.3vw,64px)}
 .pager .key{isolation:isolate}
 #one-img img{transform-origin:50% 260%}
 
-/* the opening */
-.opening{background:none}
-.op-room,.op-ink,.op-sheet{position:absolute;inset:0;width:100%;height:100%}
-.op-room{object-fit:cover;object-position:50% 46%;background:#8a5a34;animation:op-room 1.7s cubic-bezier(.2,.6,.2,1) both;transition:opacity .3s .6s}
-.op-ink{background:#15110e;animation:op-ink .95s .32s cubic-bezier(.7,0,.2,1) both}
-.op-sheet{fill:#f2ede4;overflow:hidden;--u:min(calc(100vw/436),calc(100vh/830));transform-origin:calc(50% + var(--u)*100) calc(50% + var(--u)*21);transition:transform .86s cubic-bezier(.72,0,.8,.3),opacity .24s .4s}
-.op-sheet.is-wide{display:none;--u:min(calc(100vw/1272),calc(100vh/400));transform-origin:calc(50% + var(--u)*102.5) calc(50% + var(--u)*21)}
-@media(orientation:landscape){.op-sheet.is-wide{display:block}.op-sheet.is-tall{display:none}}
-@keyframes op-room{0%{transform:scale(1.22)}100%{transform:none}}
-@keyframes op-ink{0%{transform:none}100%{transform:translateY(-101%)}}
-.is-leaving .op-sheet{transform:scale(14);opacity:0}.is-leaving .op-room{opacity:0}
+/* the opening: --w is the width of a room, --r the radius of the spiral, --h how far one room stands above the next,
+   --name the width of the name before the distance makes it smaller, --down how far the last room stops below the middle */
+.opening{--w:min(51vw,36vh);--r:calc(var(--w)*.98);--h:calc(var(--w)*.36);--name:min(98vw,190vh,1500px);--down:calc(var(--name)*.0813 + var(--w)*.07);--black:#0c0b0a;direction:ltr;background:var(--black);perspective:calc(var(--w)*5.6);perspective-origin:50% 50%}
+.opening::before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,#33241a,rgba(12,11,10,0));animation:op-show 1.8s .4s ease-out both}
+.op-space{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--r)*-1))}
+.op-turn{position:absolute;inset:var(--down) 0 calc(var(--down)*-1);transform-style:preserve-3d;animation:op-turn 2.4s .3s cubic-bezier(.3,.35,.14,1) both}
+.op-room{position:absolute;inset-block-start:50%;inset-inline-start:calc(50% - var(--w)/2);width:var(--w);height:0;transform-style:preserve-3d;transform:rotateY(calc(var(--s)*-60deg)) translateY(calc(var(--s)*var(--h))) translateZ(var(--r))}
+.op-room img{position:absolute;inset-inline:0;inset-block-start:0;width:100%;height:auto;max-width:none;background:#1d1713;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.op-out{transform:translateY(-50%)}
+.op-room .op-in{transform:translateY(-50%) rotateY(180deg);opacity:.3}
+.s0{--s:0}.s1{--s:1}.s2{--s:2}.s3{--s:3}.s4{--s:4}.s5{--s:5}.s6{--s:6}.s7{--s:7}
+.op-name{position:absolute;inset-block-start:calc(50% - var(--w)*.66);inset-inline-start:50%;width:var(--name);aspect-ratio:941/180;fill:#fff;transform:translate(-50%,-50%)}
+.op-name svg{position:absolute;inset-block-start:-.6%;height:101.2%;animation:op-letter .85s cubic-bezier(.2,.7,.2,1) both}
+.op-name .l0{inset-inline-start:-0.11%;width:22.00%;animation-delay:0.05s}.op-name .l1{inset-inline-start:23.49%;width:8.50%;animation-delay:0.125s}.op-name .l2{inset-inline-start:33.48%;width:15.09%;animation-delay:0.2s}.op-name .l3{inset-inline-start:50.05%;width:17.00%;animation-delay:0.275s}.op-name .l4{inset-inline-start:68.44%;width:13.28%;animation-delay:0.35s}.op-name .l5{inset-inline-start:83.10%;width:17.00%;animation-delay:0.425s}
+.op-edge{position:absolute;inset:-2px;background:linear-gradient(var(--black),rgba(12,11,10,0) 18%,rgba(12,11,10,0) 74%,var(--black))}
+@keyframes op-show{0%{opacity:0}100%{opacity:1}}
+@keyframes op-hide{0%{opacity:1}100%{opacity:0}}
+@keyframes op-letter{0%{transform:perspective(500px) rotateY(-95deg);opacity:0}30%{opacity:1}100%{transform:perspective(500px) rotateY(0deg);opacity:1}}
+@keyframes op-turn{0%{transform:rotateY(420deg) translateY(calc(var(--h)*-7 - 62vh))}100%{transform:rotateY(0deg) translateY(0vh)}}
+/* leaving: a plain fade when it is skipped; otherwise the last room and the name fly to their places on the page */
+.opening.is-leaving{opacity:0;transition:opacity .45s;pointer-events:none}
+.opening.is-landing{pointer-events:none;background:rgba(12,11,10,0);transition:background .34s .46s}
+.is-landing .op-space :is(.op-name,.s0){visibility:hidden}
+.is-landing .op-room img,.is-landing .op-edge{opacity:0;transition:opacity .35s} /* each photo by itself: fading the whole spiral would flatten it */
+.opening.is-landing::before{animation:op-hide .35s both}
+.op-fly{position:absolute;margin:0;max-width:none;transform-origin:0 0;will-change:transform}
+.op-fly.op-name{aspect-ratio:auto;transform:none}.op-fly.op-name svg{animation:none}
+.hero-words,.sign{transition:opacity .4s}.is-opening :is(.hero-words,.sign){opacity:0}
+.is-opening #stage .scene img,.is-opening .top .logo{visibility:hidden}
 
 /* ---------- the stage ---------- */
 .hero{background:var(--dark);color:#fff;overflow:hidden;overflow:clip;display:grid}
